@@ -1,0 +1,509 @@
+/**
+ * GESTION TAREA COMPONENT
+ * Professional component styling with design system approach
+ * Following BEM methodology and accessibility best practices
+ */
+
+/* ================================
+   DESIGN TOKENS
+   ================================ */
+:host {
+  /* Colors */
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-secondary: #6b7280;
+  --color-secondary-hover: #4b5563;
+  --color-danger: #ef4444;
+  --color-danger-hover: #dc2626;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  
+  /* Estado colors */
+  --color-estado-sin-iniciar: #9ca3af;
+  --color-estado-en-proceso: #3b82f6;
+  --color-estado-bloqueada: #f59e0b;
+  --color-estado-completada: #10b981;
+  --color-estado-cancelada: #ef4444;
+  
+  /* Surfaces */
+  --surface-primary: #ffffff;
+  --surface-secondary: #f8fafc;
+  --surface-tertiary: #f1f5f9;
+  --surface-disabled: #f3f4f6;
+  
+  /* Borders */
+  --border-color: #e2e8f0;
+  --border-color-focus: var(--color-primary);
+  --border-color-error: var(--color-danger);
+  --border-radius-sm: 0.375rem;
+  --border-radius-md: 0.5rem;
+  --border-width: 1px;
+  
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 0.75rem;
+  --space-lg: 1rem;
+  --space-xl: 1.5rem;
+  --space-2xl: 2rem;
+  
+  /* Typography */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-focus: 0 0 0 3px rgb(59 130 246 / 0.1);
+  
+  /* Transitions */
+  --transition-fast: 150ms ease-in-out;
+  --transition-normal: 200ms ease-in-out;
+  
+  /* Component sizing */
+  --tarea-min-height: 8rem;
+  --control-height: 2.5rem;
+  --button-height: 2.25rem;
+}
+
+/* ================================
+   COMPONENT BASE
+   ================================ */
+.tarea {
+  background: var(--surface-primary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  gap: var(--space-md);
+  min-height: var(--tarea-min-height);
+  padding: var(--space-lg);
+  position: relative;
+  transition: box-shadow var(--transition-normal), border-color var(--transition-normal);
+}
+
+.tarea:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.tarea:focus-within {
+  border-color: var(--border-color-focus);
+  box-shadow: var(--shadow-focus);
+}
+
+/* Estado visual indicators */
+.tarea--completada {
+  background: color-mix(in srgb, var(--color-estado-completada) 5%, var(--surface-primary));
+  border-left: 4px solid var(--color-estado-completada);
+}
+
+.tarea--bloqueada {
+  background: color-mix(in srgb, var(--color-estado-bloqueada) 5%, var(--surface-primary));
+  border-left: 4px solid var(--color-estado-bloqueada);
+}
+
+.tarea--cancelada {
+  background: color-mix(in srgb, var(--color-estado-cancelada) 5%, var(--surface-primary));
+  border-left: 4px solid var(--color-estado-cancelada);
+  opacity: 0.8;
+}
+
+.tarea[data-editing="true"] {
+  background: var(--surface-secondary);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-focus);
+}
+
+/* ================================
+   ESTADO INDICATOR
+   ================================ */
+.tarea__estado-indicador {
+  align-self: flex-start;
+  border-radius: 50%;
+  flex-shrink: 0;
+  height: 1rem;
+  margin-top: var(--space-xs);
+  width: 1rem;
+}
+
+.tarea__estado-indicador[data-estado="sinIniciar"] {
+  background: var(--color-estado-sin-iniciar);
+}
+
+.tarea__estado-indicador[data-estado="enProceso"] {
+  background: var(--color-estado-en-proceso);
+  animation: pulse 2s infinite;
+}
+
+.tarea__estado-indicador[data-estado="bloqueada"] {
+  background: var(--color-estado-bloqueada);
+}
+
+.tarea__estado-indicador[data-estado="completada"] {
+  background: var(--color-estado-completada);
+}
+
+.tarea__estado-indicador[data-estado="cancelada"] {
+  background: var(--color-estado-cancelada);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ================================
+   CONTENT AREA
+   ================================ */
+.tarea__contenido {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+/* ================================
+   HEADER SECTION
+   ================================ */
+.tarea__cabecera {
+  flex-shrink: 0;
+}
+
+.tarea__titulo {
+  color: #1f2937;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  margin: 0;
+  word-wrap: break-word;
+}
+
+/* ================================
+   FORM FIELDS
+   ================================ */
+.campo-edicion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.campo-edicion__etiqueta {
+  color: var(--color-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.campo-edicion__textarea {
+  background: var(--surface-primary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  color: #1f2937;
+  font-family: inherit;
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-normal);
+  min-height: 4rem;
+  padding: var(--space-md);
+  resize: vertical;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  width: 100%;
+}
+
+.campo-edicion__textarea:focus {
+  border-color: var(--border-color-focus);
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+.campo-edicion__textarea:invalid {
+  border-color: var(--border-color-error);
+}
+
+.campo-edicion__contador {
+  color: var(--color-secondary);
+  font-size: var(--font-size-xs);
+  text-align: right;
+}
+
+.campo-edicion__contador--warning {
+  color: var(--color-warning);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ================================
+   METADATA SECTION
+   ================================ */
+.tarea__metadatos {
+  color: var(--color-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.metadatos-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin: 0;
+}
+
+.metadatos-item {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.metadatos-item__etiqueta {
+  font-weight: var(--font-weight-medium);
+  margin: 0;
+}
+
+.metadatos-item__valor {
+  margin: 0;
+}
+
+.metadatos-item--completada .metadatos-item__valor {
+  color: var(--color-estado-completada);
+}
+
+.metadatos-item--modificada .metadatos-item__valor {
+  color: var(--color-warning);
+}
+
+/* ================================
+   CONTROLS SECTION
+   ================================ */
+.tarea__controles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.control-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.control-grupo__etiqueta {
+  color: var(--color-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.control-grupo__select {
+  background: var(--surface-primary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  color: #1f2937;
+  cursor: pointer;
+  font-size: var(--font-size-md);
+  height: var(--control-height);
+  padding: 0 var(--space-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  width: 100%;
+}
+
+.control-grupo__select:focus {
+  border-color: var(--border-color-focus);
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+.control-grupo__select:disabled {
+  background: var(--surface-disabled);
+  color: var(--color-secondary);
+  cursor: not-allowed;
+}
+
+.control-grupo--checkbox {
+  flex-direction: row;
+  gap: var(--space-sm);
+}
+
+.control-grupo__etiqueta-checkbox {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: var(--space-sm);
+  user-select: none;
+}
+
+.control-grupo__checkbox {
+  cursor: pointer;
+  height: 1.125rem;
+  width: 1.125rem;
+}
+
+.control-grupo__texto {
+  font-size: var(--font-size-sm);
+}
+
+.control-grupo__ayuda {
+  color: var(--color-secondary);
+  font-size: var(--font-size-xs);
+  font-style: italic;
+  margin-top: var(--space-xs);
+}
+
+/* ================================
+   ACTIONS SECTION
+   ================================ */
+.tarea__acciones {
+  flex-shrink: 0;
+  margin-top: auto;
+}
+
+.grupo-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* ================================
+   BUTTONS
+   ================================ */
+.boton {
+  align-items: center;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  gap: var(--space-xs);
+  height: var(--button-height);
+  justify-content: center;
+  line-height: 1;
+  min-width: 5rem;
+  padding: 0 var(--space-md);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.boton:focus {
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+.boton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.boton__icono {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.boton__texto {
+  line-height: 1;
+}
+
+/* Button variants */
+.boton--primario {
+  background: var(--color-primary);
+  color: white;
+}
+
+.boton--primario:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.boton--secundario {
+  background: var(--surface-primary);
+  border-color: var(--border-color);
+  color: var(--color-secondary);
+}
+
+.boton--secundario:hover:not(:disabled) {
+  background: var(--surface-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-secondary-hover);
+}
+
+.boton--peligro {
+  background: var(--color-danger);
+  color: white;
+}
+
+.boton--peligro:hover:not(:disabled) {
+  background: var(--color-danger-hover);
+}
+
+/* ================================
+   ACCESSIBILITY
+   ================================ */
+.sr-only {
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .tarea {
+    border-width: 2px;
+  }
+  
+  .boton {
+    border-width: 2px;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ================================
+   RESPONSIVE DESIGN
+   ================================ */
+@media (max-width: 640px) {
+  .tarea {
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+  }
+  
+  .grupo-botones {
+    flex-direction: column;
+  }
+  
+  .boton {
+    width: 100%;
+  }
+  
+  .metadatos-lista {
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+}
+
+@media (max-width: 480px) {
+  .tarea {
+    padding: var(--space-sm);
+  }
+  
+  .tarea__titulo {
+    font-size: var(--font-size-md);
+  }
+}

@@ -1,0 +1,38 @@
+<form class="crear-tarea" (ngSubmit)="crearTarea()" novalidate>
+  <button 
+    type="submit"
+    [disabled]="!puedeCrear()"
+    [attr.aria-label]="puedeCrear() ? 'Crear nueva tarea' : 'Escribe una descripción para crear la tarea'"
+    class="btn btn--create"
+  >
+    <span class="btn__icon" aria-hidden="true">+</span>
+    <span class="btn__text sr-only">Crear</span>
+  </button>
+  
+  <div class="input-container">
+    <input 
+      type="text"
+      name="descripcion"
+      [ngModel]="descripcion()" 
+      (ngModelChange)="actualizarDescripcion($event)"
+      (keydown)="manejarEnter($event)"
+      placeholder="¿Qué necesitas hacer?"
+      aria-label="Descripción de la nueva tarea"
+      maxlength="500"
+      class="input-descripcion"
+      [class.input--error]="descripcion().length > 480"
+      required
+    />
+    
+    @if (descripcion().length > 400) {
+      <span 
+        class="contador-caracteres"
+        [class.contador--warning]="caracteresRestantes() < 50"
+        [class.contador--error]="caracteresRestantes() < 10"
+        aria-live="polite"
+      >
+        {{ caracteresRestantes() }} caracteres restantes
+      </span>
+    }
+  </div>
+</form>

@@ -1,0 +1,183 @@
+/* === Layout Principal === */
+.crear-tarea {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-bottom: 2rem;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+  max-width: 100%;
+}
+
+.crear-tarea:focus-within {
+  border-color: #007acc;
+  box-shadow: 0 0 0 3px rgba(0, 122, 204, 0.1);
+}
+
+/* === Contenedor de Input === */
+.input-container {
+  flex: 1;
+  position: relative;
+}
+
+/* === Input de Descripción === */
+.input-descripcion {
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 400;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  line-height: 1.4;
+}
+
+.input-descripcion::placeholder {
+  color: #999;
+  font-style: normal;
+}
+
+.input-descripcion:focus {
+  outline: none;
+  background: rgba(0, 122, 204, 0.02);
+}
+
+.input-descripcion.input--error {
+  border-color: #e74c3c;
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+}
+
+/* === Botón de Crear === */
+.btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btn--create {
+  background: #007acc;
+  color: white;
+  box-shadow: 0 1px 3px rgba(0, 122, 204, 0.3);
+}
+
+.btn--create:hover:not(:disabled) {
+  background: #005999;
+  box-shadow: 0 2px 6px rgba(0, 122, 204, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn--create:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 1px 3px rgba(0, 122, 204, 0.3);
+}
+
+.btn:disabled {
+  background: #e0e0e0;
+  color: #999;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.btn__icon {
+  font-size: 1.25rem;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.btn__text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* === Contador de Caracteres === */
+.contador-caracteres {
+  position: absolute;
+  right: 0.5rem;
+  bottom: -1.25rem;
+  font-size: 0.7rem;
+  color: #666;
+  font-weight: 500;
+}
+
+.contador--warning {
+  color: #f39c12;
+}
+
+.contador--error {
+  color: #e74c3c;
+  font-weight: 600;
+}
+
+/* === Accesibilidad === */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* === Estados de Interacción === */
+.crear-tarea:hover {
+  border-color: #007acc;
+}
+
+/* === Responsive === */
+@media (max-width: 640px) {
+  .crear-tarea {
+    padding: 0.5rem;
+    gap: 0.5rem;
+  }
+  
+  .btn--create {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .btn__icon {
+    font-size: 1.1rem;
+  }
+  
+  .input-descripcion {
+    font-size: 0.9rem;
+    padding: 0.4rem 0.5rem;
+  }
+}
+
+/* === Animaciones === */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.btn--create:focus-visible {
+  animation: pulse 0.6s ease-in-out;
+  outline: 3px solid rgba(0, 122, 204, 0.5);
+  outline-offset: 2px;
+}
