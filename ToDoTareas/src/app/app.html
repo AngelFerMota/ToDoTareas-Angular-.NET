@@ -1,0 +1,108 @@
+<div class="app-container">
+  <header class="app-header">
+    <h1 class="app-title">{{ titulo() }}</h1>
+    
+    @if (estadisticas().total > 0) {
+      <div class="estadisticas">
+        <div class="stat-item">
+          <span class="stat-number">{{ estadisticas().total }}</span>
+          <span class="stat-label">Total</span>
+        </div>
+        <div class="stat-item stat-item--success">
+          <span class="stat-number">{{ estadisticas().completadas }}</span>
+          <span class="stat-label">Completadas</span>
+        </div>
+        <div class="stat-item stat-item--warning">
+          <span class="stat-number">{{ estadisticas().pendientes }}</span>
+          <span class="stat-label">Pendientes</span>
+        </div>
+        @if (estadisticas().bloqueadas > 0) {
+          <div class="stat-item stat-item--danger">
+            <span class="stat-number">{{ estadisticas().bloqueadas }}</span>
+            <span class="stat-label">Bloqueadas</span>
+          </div>
+        }
+      </div>
+    }
+  </header>
+
+  <main class="app-main">
+    <!-- Indicador de estado global -->
+    @if (procesandoAccion()) {
+      <div class="loading-indicator" role="status" aria-live="polite">
+        <div class="loading-spinner"></div>
+        <span>{{ ultimaAccion() }}...</span>
+      </div>
+    }
+
+    <!-- Mensajes de error -->
+    @if (error()) {
+      <div class="error-message" role="alert">
+        <div class="error-content">
+          <span class="error-icon">⚠️</span>
+          <span class="error-text">{{ error() }}</span>
+          <button 
+            type="button" 
+            class="btn btn--small btn--secondary"
+            (click)="recargarTareas()"
+            [disabled]="cargando()"
+          >
+            Reintentar
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Formulario de nueva tarea -->
+    <section class="nueva-tarea-section" aria-label="Crear nueva tarea">
+      <app-nueva-tarea 
+        (tareaCreada)="guardarTarea($event)"
+        [attr.aria-disabled]="procesandoAccion()"
+      ></app-nueva-tarea>
+    </section>
+
+    <!-- Lista de tareas -->
+    <section class="tareas-section" aria-label="Lista de tareas">
+      @if (cargando() && !hayTareas()) {
+        <div class="loading-skeleton">
+          @for (item of [1,2,3]; track item) {
+            <div class="skeleton-item"></div>
+          }
+        </div>
+      } @else if (mensajeEstado()) {
+        <div class="empty-state">
+          <div class="empty-state__icon">📝</div>
+          <p class="empty-state__message">{{ mensajeEstado() }}</p>
+          @if (!cargando() && !hayTareas()) {
+            <p class="empty-state__hint">
+              Escribe una descripción arriba y presiona el botón + para comenzar
+            </p>
+          }
+        </div>
+      } @else {
+        <div class="tareas-lista">
+          @for (tarea of tareasOrdenadas(); track tarea.id) {
+            <app-gestion-tarea 
+              [tarea]="tarea"
+              (tareaModificada)="modificarTarea($event)"
+              (tareaEliminada)="eliminarTarea($event)"
+              [attr.aria-disabled]="procesandoAccion()"
+            ></app-gestion-tarea>
+          }
+        </div>
+      }
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <button 
+      type="button"
+      class="btn btn--small btn--ghost"
+      (click)="recargarTareas()"
+      [disabled]="cargando() || procesandoAccion()"
+      aria-label="Recargar lista de tareas"
+    >
+       Actualizar
+    </button>
+  </footer>
+</div>

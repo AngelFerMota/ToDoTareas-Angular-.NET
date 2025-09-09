@@ -1,0 +1,199 @@
+<!-- 
+  Componente de gestión de tareas individuales
+  Proporciona edición inline, gestión de estados y acciones CRUD
+-->
+@let tareaActual = tarea();
+
+<article
+    class="tarea"
+    [ngClass]="clasesCss()"
+    [attr.data-estado]="tareaActual?.estado"
+    [attr.data-completada]="tareaActual?.completada"
+    [attr.data-editing]="editando()"
+    role="article"
+    [attr.aria-label]="'Tarea: ' + tareaActual?.descripcion"
+>
+    <!-- Indicador visual de estado -->
+    <div
+        class="tarea__estado-indicador"
+        [attr.data-estado]="tareaActual?.estado"
+        [attr.aria-label]="'Estado: ' + (tareaActual?.estado | titlecase)"
+        role="img"
+    ></div>
+
+    <!-- Contenido principal de la tarea -->
+    <div class="tarea__contenido">
+        
+        <!-- Cabecera con descripción -->
+        <header class="tarea__cabecera">
+            @if (editando()) {
+                <div class="campo-edicion">
+                    <label for="descripcion-{{tareaActual?.id}}" class="campo-edicion__etiqueta sr-only">
+                        Descripción de la tarea
+                    </label>
+                    <textarea
+                        id="descripcion-{{tareaActual?.id}}"
+                        class="campo-edicion__textarea"
+                        [value]="formulario().descripcion"
+                        (input)="onDescripcionChange($any($event.target).value)"
+                        placeholder="Describe la tarea..."
+                        maxlength="500"
+                        rows="2"
+                        [attr.aria-describedby]="'contador-' + tareaActual?.id"
+                        required
+                    ></textarea>
+                    <div 
+                        id="contador-{{tareaActual?.id}}" 
+                        class="campo-edicion__contador"
+                        [class.campo-edicion__contador--warning]="formulario().descripcion.length > 450"
+                        aria-live="polite"
+                    >
+                        {{ 500 - formulario().descripcion.length }} caracteres restantes
+                    </div>
+                </div>
+            } @else {
+                <h3 class="tarea__titulo">{{ tareaActual?.descripcion }}</h3>
+            }
+        </header>
+
+        <!-- Metadatos de la tarea -->
+        <section class="tarea__metadatos" aria-label="Información de fechas">
+            <dl class="metadatos-lista">
+                <div class="metadatos-item">
+                    <dt class="metadatos-item__etiqueta">Creada:</dt>
+                    <dd class="metadatos-item__valor">
+                        <time [dateTime]="tareaActual?.fechaCreacion | date:'yyyy-MM-ddTHH:mm:ss'">
+                            {{ tareaActual?.fechaCreacion | date:'short' }}
+                        </time>
+                    </dd>
+                </div>
+                
+                @if (mostrarFechaFinalizada()) {
+                    <div class="metadatos-item metadatos-item--completada">
+                        <dt class="metadatos-item__etiqueta">Finalizada:</dt>
+                        <dd class="metadatos-item__valor">
+                            <time [dateTime]="tareaActual?.fechaFinaliza | date:'yyyy-MM-ddTHH:mm:ss'">
+                                {{ tareaActual?.fechaFinaliza | date:'short' }}
+                            </time>
+                        </dd>
+                    </div>
+                }
+                
+                @if (tareaActual?.fechaModificacion) {
+                    <div class="metadatos-item metadatos-item--modificada">
+                        <dt class="metadatos-item__etiqueta">Modificada:</dt>
+                        <dd class="metadatos-item__valor">
+                            <time [dateTime]="tareaActual?.fechaModificacion | date:'yyyy-MM-ddTHH:mm:ss'">
+                                {{ tareaActual?.fechaModificacion | date:'short' }}
+                            </time>
+                        </dd>
+                    </div>
+                }
+            </dl>
+        </section>
+
+        <!-- Controles de la tarea -->
+        <section class="tarea__controles" aria-label="Controles de la tarea">
+            
+            <!-- Campo de estado -->
+            <div class="control-grupo">
+                <label for="estado-{{tareaActual?.id}}" class="control-grupo__etiqueta">
+                    Estado
+                </label>
+                <select
+                    id="estado-{{tareaActual?.id}}"
+                    class="control-grupo__select"
+                    [value]="estadoIdSeleccionado()"
+                    (change)="onEstadoChange($any($event.target).value)"
+                    [disabled]="!editando()"
+                    [attr.aria-label]="'Estado actual: ' + (tareaActual?.estado | titlecase)"
+                >
+                    @for (opcion of opcionesEstado; track opcion.valor) {
+                        <option 
+                            [value]="opcion.valor"
+                            [attr.data-estado]="opcion.estado"
+                        >
+                            {{ opcion.etiqueta }}
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <!-- Campo de completada (solo en edición) -->
+            @if (editando()) {
+                <div class="control-grupo control-grupo--checkbox">
+                    <label 
+                        for="completada-{{tareaActual?.id}}" 
+                        class="control-grupo__etiqueta-checkbox"
+                    >
+                        <input 
+                            id="completada-{{tareaActual?.id}}"
+                            type="checkbox" 
+                            class="control-grupo__checkbox"
+                            [checked]="formulario().completada"
+                            (change)="onCompletadaChange($any($event.target).checked)"
+                            [attr.aria-describedby]="'ayuda-completada-' + tareaActual?.id"
+                        />
+                        <span class="control-grupo__texto">Marcar como completada</span>
+                    </label>
+                    <small 
+                        id="ayuda-completada-{{tareaActual?.id}}" 
+                        class="control-grupo__ayuda"
+                    >
+                        Se registrará automáticamente la fecha de finalización
+                    </small>
+                </div>
+            }
+        </section>
+
+        <!-- Acciones disponibles -->
+        <section class="tarea__acciones" aria-label="Acciones disponibles">
+            <div class="grupo-botones">
+                
+                <!-- Botón de edición/cancelar -->
+                <button 
+                    type="button" 
+                    class="boton boton--secundario"
+                    (click)="toggleEdicion()"
+                    [attr.aria-label]="etiquetaBotonEdicion()"
+                    [attr.aria-pressed]="editando()"
+                >
+                    <span class="boton__icono" aria-hidden="true">
+                        {{ editando() ? '✕' : '✏️' }}
+                    </span>
+                    <span class="boton__texto">
+                        {{ editando() ? 'Cancelar' : 'Editar' }}
+                    </span>
+                </button>
+
+                <!-- Botón de guardar (solo en edición) -->
+                @if (editando()) {
+                    <button 
+                        type="button" 
+                        class="boton boton--primario"
+                        (click)="guardarCambios()"
+                        [disabled]="!puedeGuardar()"
+                        [attr.aria-label]="puedeGuardar() ? 'Guardar cambios' : 'Complete los campos requeridos para guardar'"
+                    >
+                        <span class="boton__icono" aria-hidden="true">💾</span>
+                        <span class="boton__texto">Guardar</span>
+                    </button>
+                }
+
+                <!-- Botón de eliminar -->
+                @if (puedeEliminar()) {
+                    <button 
+                        type="button" 
+                        class="boton boton--peligro"
+                        (click)="eliminarTarea()" 
+                        aria-label="Eliminar tarea permanentemente"
+                        [attr.data-confirmar]="'¿Eliminar tarea: ' + tareaActual?.descripcion + '?'"
+                    >
+                        <span class="boton__icono" aria-hidden="true">🗑️</span>
+                        <span class="boton__texto">Eliminar</span>
+                    </button>
+                }
+            </div>
+        </section>
+    </div>
+</article>
